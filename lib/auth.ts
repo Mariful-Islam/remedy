@@ -18,7 +18,7 @@ export async function createSession(adminId: string) {
     sameSite: "lax",
     secure:
       process.env.NODE_ENV === "production" &&
-      process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://"),
+      process.env.SITE_URL?.startsWith("https://"),
     path: "/",
     expires: expiresAt,
   });
