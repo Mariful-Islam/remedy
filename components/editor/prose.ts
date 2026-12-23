@@ -1,0 +1,15 @@
+export const proseClass = [
+  "text-base leading-[1.85] text-ink break-words",
+  "[&_p]:my-3 [&_h1]:mt-8 [&_h1]:mb-3 [&_h1]:font-serif [&_h1]:text-4xl [&_h1]:font-bold [&_h1]:leading-tight [&_h1]:text-forest",
+  "[&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-bold [&_h2]:leading-tight [&_h2]:text-forest",
+  "[&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-serif [&_h3]:text-2xl [&_h3]:font-bold [&_h3]:text-forest [&_h4]:font-bold",
+  "[&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-7 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-7 [&_li]:my-1",
+  "[&_blockquote]:my-5 [&_blockquote]:border-l-4 [&_blockquote]:border-moss [&_blockquote]:bg-sage/40 [&_blockquote]:px-5 [&_blockquote]:py-3 [&_blockquote]:italic",
+  "[&_pre]:my-4 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-forest-dark [&_pre]:p-4 [&_pre]:text-sm [&_pre]:text-white [&_code]:font-mono [&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-sage [&_:not(pre)>code]:px-1",
+  "[&_a]:font-medium [&_a]:text-moss [&_a]:underline [&_a]:underline-offset-4",
+  "[&_img]:my-5 [&_img]:max-w-full [&_img]:rounded-xl [&_img]:h-auto",
+  "[&_table]:my-5 [&_table]:w-full [&_table]:border-collapse [&_td]:min-w-20 [&_td]:border [&_td]:border-stone-300 [&_td]:p-2 [&_th]:border [&_th]:border-stone-300 [&_th]:bg-sage [&_th]:p-2 [&_th]:text-left",
+  "[&_hr]:my-6 [&_hr]:border-stone-200 [&_mark]:rounded-sm [&_mark]:bg-yellow-200",
+  "[&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:pl-0 [&_li[data-type=taskItem]]:flex [&_li[data-type=taskItem]]:items-start [&_li[data-type=taskItem]]:gap-2 [&_input[type=checkbox]]:mt-2 [&_input[type=checkbox]]:accent-moss",
+  "[&_.tableWrapper]:overflow-x-auto [&_.selectedCell]:bg-sage [&_.column-resize-handle]:absolute [&_.column-resize-handle]:right-0 [&_.column-resize-handle]:top-0 [&_.column-resize-handle]:h-full [&_.column-resize-handle]:w-1 [&_.column-resize-handle]:bg-moss [&_td]:relative [&_th]:relative",
+].join(" ");

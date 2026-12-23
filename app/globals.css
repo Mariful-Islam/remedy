@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@theme {
+  --color-forest: #163d30;
+  --color-forest-dark: #102b22;
+  --color-moss: #4b7453;
+  --color-sage: #e5eddf;
+  --color-cream: #f8f7f1;
+  --color-ink: #202e27;
+  --color-muted: #657068;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+html:has(#mobile-menu[open]) {
+  overflow: hidden;
+}

@@ -1,0 +1,5 @@
+import "server-only";
+import path from "node:path";
+export const uploadDir = path.resolve(
+  process.env.UPLOAD_DIR || path.join(process.cwd(), "uploads"),
+);
