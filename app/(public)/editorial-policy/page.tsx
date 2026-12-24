@@ -13,7 +13,7 @@ export default function EditorialPolicy() {
       </h1>
       <div className="mt-8 space-y-6 text-lg leading-relaxed text-muted [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-forest">
         <p>
-          Root &amp; Remedy is an educational wellness journal. We aim to help
+          NatureMedi is an educational wellness journal. We aim to help
           readers better understand natural approaches, evidence, and the
           questions they may wish to discuss with qualified healthcare
           professionals.

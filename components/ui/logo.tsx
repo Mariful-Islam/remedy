@@ -8,7 +8,7 @@ export function Logo({ light = false }: { light?: boolean }) {
         "inline-flex items-center gap-2.5 " +
         (light ? "text-white" : "text-forest")
       }
-      aria-label="Root & Remedy home"
+      aria-label="NatureMedi home"
     >
       <span
         className={
@@ -19,7 +19,7 @@ export function Logo({ light = false }: { light?: boolean }) {
         <PiPlantFill className="size-6" />
       </span>
       <span className="font-serif text-xl font-bold tracking-tight sm:text-2xl">
-        Root &amp; Remedy
+        NatureMedi
         <span className={light ? "text-lime-300" : "text-moss"}>.</span>
       </span>
     </Link>

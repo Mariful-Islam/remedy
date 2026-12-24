@@ -32,7 +32,7 @@ export function Footer() {
           </div>
         </div>
         <div className="flex flex-wrap justify-between gap-3 pt-6 text-sm text-white/60">
-          <span>© {new Date().getFullYear()} Root &amp; Remedy</span>
+          <span>© {new Date().getFullYear()} NatureMedi</span>
           <Link href="/admin">Admin</Link>
         </div>
       </div>

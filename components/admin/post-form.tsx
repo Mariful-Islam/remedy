@@ -235,7 +235,7 @@ export function PostForm({
                 Search preview
               </p>
               <p className="truncate text-xs text-muted">
-                root-and-remedy › articles › {slug || "article"}
+                naturemedi › articles › {slug || "article"}
               </p>
               <p className="mt-1 truncate text-xl font-medium text-[#1a0dab]">
                 {metaTitle || title || "Article title"}

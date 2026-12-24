@@ -1,5 +1,5 @@
 export const SITE = {
-  name: "Root & Remedy",
+  name: "NatureMedi",
   description:
     "An independent editorial library exploring natural wellness, evidence, and informed approaches to care.",
   url: (process.env.SITE_URL || "http://localhost:3000").replace(
