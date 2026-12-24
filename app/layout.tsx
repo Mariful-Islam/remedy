@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { preferences } from "@/lib/preferences";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -23,13 +24,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: "#163d30",
 };
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { lang, theme } = await preferences();
   return (
-    <html lang="en">
+    <html lang={lang} data-theme={theme}>
       <body className="bg-cream font-sans text-ink antialiased min-h-screen">
         {children}
       </body>

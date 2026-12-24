@@ -15,6 +15,8 @@ import { publicContentTag } from "@/lib/content";
 import { Prisma } from "@prisma/client";
 const schema = z.object({
   name: z.string().min(2, "Enter a category name.").max(100),
+  nameBn: z.string().max(100),
+  descriptionBn: z.string().max(500),
   slug: slugSchema,
   description: z.string().max(500),
   parentId: z.string().nullable(),
@@ -29,6 +31,8 @@ export async function saveCategory(
     const name = readText(form, "name");
     const data = schema.parse({
       name,
+      nameBn: readText(form, "nameBn"),
+      descriptionBn: readText(form, "descriptionBn"),
       slug: normalizedSlug(form, name),
       description: readText(form, "description"),
       parentId: readText(form, "parentId") || null,

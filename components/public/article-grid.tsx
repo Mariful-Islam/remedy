@@ -1,16 +1,16 @@
+import { translator } from "@/lib/preferences";
 import type { ArticleCardPost } from "@/lib/content";
 import { ArticleCard } from "./article-card";
 import { BookOpen } from "lucide-react";
 import Link from "next/link";
-export function ArticleGrid({ posts }: { posts: ArticleCardPost[] }) {
+export async function ArticleGrid({ posts }: { posts: ArticleCardPost[] }) {
+  const t = await translator();
   if (!posts.length)
     return (
       <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center">
         <BookOpen className="mx-auto mb-3 size-8 text-moss" />
-        <h2 className="font-serif text-xl font-bold text-forest">
-          No articles found
-        </h2>
-        <p className="mt-2 text-muted">Try another topic or search term.</p>
+        <h2 className="font-serif text-xl font-bold text-forest">{t('No articles found', 'কোনো লেখা পাওয়া যায়নি')}</h2>
+        <p className="mt-2 text-muted">{t('Try another topic or search term.', 'অন্য বিষয় বা শব্দ দিয়ে খুঁজুন।')}</p>
       </div>
     );
   return (
@@ -21,7 +21,7 @@ export function ArticleGrid({ posts }: { posts: ArticleCardPost[] }) {
     </div>
   );
 }
-export function Pagination({
+export async function Pagination({
   page,
   pages,
   base,
@@ -35,6 +35,7 @@ export function Pagination({
   filters?: Record<string, string | undefined>;
 }) {
   if (pages <= 1) return null;
+  const t = await translator();
   function href(n: number) {
     const params = new URLSearchParams();
     for (const [name, value] of Object.entries(filters)) {
@@ -47,7 +48,7 @@ export function Pagination({
   }
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={t("Pagination", "পৃষ্ঠা নেভিগেশন")}
       className="mt-10 flex items-center justify-center gap-4 text-sm"
     >
       {page > 1 ? (
@@ -55,23 +56,23 @@ export function Pagination({
           href={href(page - 1)}
           className="rounded-xl border border-stone-300 bg-white px-4 py-2.5"
         >
-          Previous
+          {t("Previous", "আগের পৃষ্ঠা")}
         </Link>
       ) : (
-        <span className="px-4 py-2.5 text-stone-400">Previous</span>
+        <span className="px-4 py-2.5 text-stone-400">{t("Previous", "আগের পৃষ্ঠা")}</span>
       )}
       <span className="text-muted">
-        Page {page} of {pages}
+        {t(`Page ${page} of ${pages}`, `${pages.toLocaleString("bn-BD")}টির মধ্যে পৃষ্ঠা ${page.toLocaleString("bn-BD")}`)}
       </span>
       {page < pages ? (
         <Link
           href={href(page + 1)}
           className="rounded-xl border border-stone-300 bg-white px-4 py-2.5"
         >
-          Next
+          {t("Next", "পরের পৃষ্ঠা")}
         </Link>
       ) : (
-        <span className="px-4 py-2.5 text-stone-400">Next</span>
+        <span className="px-4 py-2.5 text-stone-400">{t("Next", "পরের পৃষ্ঠা")}</span>
       )}
     </nav>
   );

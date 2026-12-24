@@ -1,4 +1,5 @@
 import "katex/dist/katex.min.css";
+import { preferences, translator } from "@/lib/preferences";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -79,6 +80,10 @@ export default async function ArticlePage({ params }: Props) {
       take: 3,
     }),
   ]);
+  const [{ lang }, t] = await Promise.all([preferences(), translator()]);
+  const local = (english: string, bengali: string) => lang === "bn" && bengali ? bengali : english;
+  const bengaliBody = lang === "bn" && post.bodyBn;
+  const time = readingTime(bengaliBody || post.contentHtml);
   const crumbs = categoryPath(post.categoryId, categories);
   const sources = Array.isArray(post.sources)
     ? post.sources.filter(
@@ -133,10 +138,10 @@ export default async function ArticlePage({ params }: Props) {
       />
       <article className="mx-auto max-w-7xl px-5 pb-12 pt-10 lg:px-8">
         <nav
-          aria-label="Breadcrumb"
+          aria-label={t("Breadcrumb", "পৃষ্ঠার অবস্থান")}
           className="mb-6 flex flex-wrap gap-2 text-sm text-muted"
         >
-          <Link href="/">Home</Link>
+          <Link href="/">{t("Home", "প্রচ্ছদ")}</Link>
           {crumbs.map((c) => (
             <span key={c.id}>
               {" "}
@@ -145,7 +150,7 @@ export default async function ArticlePage({ params }: Props) {
                 className="hover:underline"
                 href={"/category/" + pathPart(c.slug)}
               >
-                {c.name}
+                {local(c.name, c.nameBn)}
               </Link>
             </span>
           ))}
@@ -154,13 +159,13 @@ export default async function ArticlePage({ params }: Props) {
           className="text-xs font-bold uppercase tracking-widest text-moss"
           href={"/category/" + pathPart(post.category.slug)}
         >
-          {post.category.name}
+          {local(post.category.name, post.category.nameBn)}
         </Link>
         <h1 className="mt-3 font-serif text-4xl font-bold leading-tight tracking-tight text-forest sm:text-5xl lg:text-6xl">
-          {post.title}
+          {local(post.title, post.titleBn)}
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-muted sm:text-xl">
-          {post.excerpt}
+          {local(post.excerpt, post.excerptBn)}
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-stone-200 py-4 text-sm text-muted">
           <span className="flex items-center gap-1.5">
@@ -172,16 +177,16 @@ export default async function ArticlePage({ params }: Props) {
             dateTime={post.publishedAt!.toISOString()}
           >
             <CalendarDays size={16} />
-            {formatDate(post.publishedAt!)}
+            {formatDate(post.publishedAt!, lang)}
           </time>
           <span className="flex items-center gap-1.5">
             <Clock3 size={16} />
-            {readingTime(post.contentHtml)} min read
+            {t(`${time} min read`, `${time.toLocaleString("bn-BD")} মিনিটের পড়া`)}
           </span>
         </div>
         {post.reviewerName && (
           <p className="mt-3 flex items-center gap-2 text-sm text-moss">
-            <ShieldCheck size={16} /> Reviewed by {post.reviewerName}
+            <ShieldCheck size={16} /> {t("Reviewed by", "পর্যালোচনা করেছেন")} {post.reviewerName}
           </p>
         )}
         {post.coverImage && (
@@ -190,15 +195,13 @@ export default async function ArticlePage({ params }: Props) {
           </div>
         )}
         <div className="mb-5 mt-8 rounded-xl border border-sage bg-sage/50 px-4 py-3 text-sm leading-relaxed text-forest">
-          <strong>Health information:</strong> This article is educational and
-          does not replace professional medical advice. Discuss individual care
-          decisions with a qualified healthcare professional.
+          <strong>{t("Health information", "স্বাস্থ্যতথ্য")}</strong>{" "}{t("This article is educational and does not replace professional medical advice. Discuss individual care decisions with a qualified healthcare professional.", "এই লেখাটি শিক্ষামূলক। ব্যক্তিগত চিকিৎসার সিদ্ধান্তের জন্য যোগ্য স্বাস্থ্যকর্মীর সঙ্গে আলোচনা করুন।")}
         </div>
-        <ArticleBody html={post.contentHtml} />
+        {bengaliBody ? <div lang="bn" className="space-y-5 whitespace-pre-line text-lg leading-relaxed">{bengaliBody.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div> : <ArticleBody html={post.contentHtml} />}
         {!!sources.length && (
           <section className="mt-8 border-t border-stone-200 pt-6">
             <h2 className="font-serif text-2xl font-bold text-forest">
-              Sources &amp; further reading
+              {t("Sources & further reading", "সূত্র ও আরও পড়ুন")}
             </h2>
             <ul className="mt-3 space-y-2">
               {sources.map((source, i) => (
@@ -217,9 +220,9 @@ export default async function ArticlePage({ params }: Props) {
           </section>
         )}
         <p className="mt-8 text-sm text-muted">
-          Last updated{" "}
+          {t("Last updated", "সর্বশেষ হালনাগাদ")}{" "}
           <time dateTime={post.updatedAt.toISOString()}>
-            {formatDate(post.updatedAt)}
+            {formatDate(post.updatedAt, lang)}
           </time>
         </p>
         {!!post.keywords.length && (
@@ -236,13 +239,13 @@ export default async function ArticlePage({ params }: Props) {
           </div>
         )}
         <div className="mt-8">
-          <Link href="/search" className={primaryLink}>Browse the article library</Link>
+          <Link href="/search" className={primaryLink}>{t("Browse the article library", "লেখার সংগ্রহ দেখুন")}</Link>
         </div>
       </article>
       {!!related.length && (
         <section className="mx-auto max-w-7xl px-5 pb-14 lg:px-8">
           <h2 className="mb-6 font-serif text-3xl font-bold text-forest">
-            Related reading
+            {t("Related reading", "সম্পর্কিত লেখা")}
           </h2>
           <ArticleGrid posts={related} />
         </section>

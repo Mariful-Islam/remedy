@@ -5,20 +5,20 @@ export function Logo({ light = false }: { light?: boolean }) {
     <Link
       href="/"
       className={
-        "inline-flex items-center gap-2.5 " +
+        "inline-flex items-center gap-1.5 sm:gap-2.5 " +
         (light ? "text-white" : "text-forest")
       }
       aria-label="NatureMedi home"
     >
       <span
         className={
-          "flex size-10 items-center justify-center rounded-full " +
+          "flex size-8 shrink-0 sm:size-10 items-center justify-center rounded-full " +
           (light ? "bg-white/10" : "bg-sage")
         }
       >
-        <PiPlantFill className="size-6" />
+        <PiPlantFill className="size-5 sm:size-6" />
       </span>
-      <span className="font-serif text-xl font-bold tracking-tight sm:text-2xl">
+      <span className="font-serif text-lg font-bold tracking-tight sm:text-2xl">
         NatureMedi
         <span className={light ? "text-lime-300" : "text-moss"}>.</span>
       </span>

@@ -18,8 +18,8 @@ export const slugify = (value: string) =>
     .replace(/[^\p{L}\p{N}\p{M}]+/gu, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 120);
-export const formatDate = (date: Date | string) =>
-  new Intl.DateTimeFormat("en", {
+export const formatDate = (date: Date | string, locale = "en") =>
+  new Intl.DateTimeFormat(locale, {
     month: "long",
     day: "numeric",
     year: "numeric",

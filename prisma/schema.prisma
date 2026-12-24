@@ -32,15 +32,17 @@ model Session {
 }
 
 model Category {
-  id          String     @id @default(cuid())
-  name        String
-  slug        String     @unique
-  description String     @default("")
-  parentId    String?
-  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
-  children    Category[] @relation("CategoryTree")
-  posts       Post[]
-  createdAt   DateTime   @default(now())
+  id            String     @id @default(cuid())
+  name          String
+  slug          String     @unique
+  description   String     @default("")
+  nameBn        String     @default("")
+  descriptionBn String     @default("")
+  parentId      String?
+  parent        Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children      Category[] @relation("CategoryTree")
+  posts         Post[]
+  createdAt     DateTime   @default(now())
 
   @@index([parentId])
 }
@@ -58,6 +60,9 @@ model Post {
   title           String
   slug            String     @unique
   excerpt         String
+  titleBn         String     @default("")
+  excerptBn       String     @default("")
+  bodyBn          String     @default("")
   contentHtml     String
   contentJson     Json?
   coverImage      String?
@@ -67,6 +72,8 @@ model Post {
   status          PostStatus @default(DRAFT)
   featured        Boolean    @default(false)
   authorName      String     @default("Editorial team")
+  memberId        String?
+  member          Member?    @relation(fields: [memberId], references: [id], onDelete: SetNull)
   reviewerName    String?
   sources         Json? // [{title,url}]
   categoryId      String
@@ -87,4 +94,53 @@ model LoginThrottle {
   lastAttempt DateTime @default(now())
 
   @@index([lastAttempt])
+}
+
+enum MemberRole {
+  PARTICIPANT
+  AUTHOR
+}
+
+model Member {
+  id           String           @id @default(cuid())
+  username     String           @unique
+  name         String
+  passwordHash String
+  role         MemberRole
+  sessions     MemberSession[]
+  posts        Post[]
+  completions  StepCompletion[]
+}
+
+model MemberSession {
+  tokenHash String   @id
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model Program {
+  id            String           @id @default(cuid())
+  title         String
+  titleBn       String           @default("")
+  description   String
+  descriptionBn String           @default("")
+  kind          String
+  published     Boolean          @default(false)
+  steps         Json
+  updatedAt     DateTime         @updatedAt
+  completions   StepCompletion[]
+}
+
+model StepCompletion {
+  memberId  String
+  programId String
+  stepId    String
+  member    Member  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  program   Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@id([memberId, programId, stepId])
+  @@index([programId])
 }

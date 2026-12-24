@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Plus, Search, X, Check, ChevronDown } from "lucide-react";
+import { Plus, X, Check, ChevronDown } from "lucide-react";
 export function KeywordSelect({
   available,
   selected,
@@ -68,7 +68,7 @@ export function KeywordSelect({
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          <ChevronDown size={17} />
+          <ChevronDown size={17} className="disclosure-arrow" />
         </button>
       </div>
       {open && (
@@ -79,7 +79,7 @@ export function KeywordSelect({
             aria-label="Close keyword options"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute z-20 mt-1 w-full rounded-xl border border-stone-200 bg-white p-2 shadow-xl">
+          <div className="popover-enter absolute z-20 mt-1 w-full rounded-xl border border-stone-200 bg-white p-2 shadow-xl">
             <div className="max-h-52 overflow-auto">
               {matches.map((k) => {
                 const active = selected.some(

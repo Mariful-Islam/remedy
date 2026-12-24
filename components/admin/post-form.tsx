@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import type { JSONContent } from "@tiptap/react";
-import { Save, Plus, Trash2, Globe, FileText } from "lucide-react";
+import { LoaderCircle, Save, Plus, Trash2, Globe, FileText } from "lucide-react";
 import { RichEditor } from "@/components/editor/rich-editor";
 import { KeywordSelect } from "./keyword-select";
 import { CoverInput } from "./cover-input";
@@ -14,6 +14,9 @@ export type PostFormData = {
   id: string;
   title: string;
   slug: string;
+  titleBn: string;
+  excerptBn: string;
+  bodyBn: string;
   excerpt: string;
   contentHtml: string;
   contentJson: JSONContent | null;
@@ -125,6 +128,14 @@ export function PostForm({
                 maxLength={500}
               />
             </Field>
+            <details className="rounded-xl border border-stone-200 p-4">
+              <summary className="cursor-pointer font-semibold text-forest">Bengali version</summary>
+              <div className="mt-4 space-y-3">
+                <Field label="Title · বাংলা"><Input name="titleBn" aria-label="Bengali title" defaultValue={post?.titleBn} maxLength={180} /></Field>
+                <Field label="Excerpt · বাংলা"><Textarea name="excerptBn" aria-label="Bengali excerpt" defaultValue={post?.excerptBn} maxLength={500} /></Field>
+                <Field label="Article · বাংলা"><Textarea name="bodyBn" aria-label="Bengali article text" defaultValue={post?.bodyBn} maxLength={80000} rows={8} /></Field>
+              </div>
+            </details>
             <div>
               <p className="mb-2 text-sm font-semibold">Description</p>
               <RichEditor
@@ -272,7 +283,7 @@ export function PostForm({
               Feature on homepage
             </label>
             <Button className="w-full" disabled={pending || !categories.length}>
-              <Save size={17} />
+              {pending ? <LoaderCircle size={17} className="motion-safe:animate-spin" /> : <Save size={17} />}
               {pending
                 ? "Saving…"
                 : status === "PUBLISHED"
@@ -357,7 +368,7 @@ export function PostForm({
       </div>
       <div className="flex justify-end">
         <Button disabled={pending || !categories.length}>
-          <Save size={17} />
+          {pending ? <LoaderCircle size={17} className="motion-safe:animate-spin" /> : <Save size={17} />}
           {pending ? "Saving…" : "Save article"}
         </Button>
       </div>

@@ -1,7 +1,10 @@
 "use client";
-import { useActionState } from "react";
+
+import { useActionState, useId, useRef } from "react";
 import type { ActionState } from "@/lib/action-state";
-import { Trash2 } from "lucide-react";
+import { LoaderCircle, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
 export function DeleteForm({
   action,
   label = "Delete",
@@ -12,29 +15,29 @@ export function DeleteForm({
   message?: string;
 }) {
   const [state, run, pending] = useActionState(action, {});
-  return (
-    <form
-      action={run}
-      onSubmit={(e) => {
-        if (!window.confirm(message)) e.preventDefault();
-      }}
-    >
-      <button
-        type="submit"
-        disabled={pending}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
-      >
-        <Trash2 size={15} />
-        {pending ? "Deleting…" : label}
-      </button>
-      {state.error && (
-        <p
-          className="mt-1 max-w-64 whitespace-normal text-xs text-red-700"
-          role="alert"
-        >
-          {state.error}
-        </p>
-      )}
-    </form>
-  );
+  const dialog = useRef<HTMLDialogElement>(null);
+  const title = useId();
+  const description = useId();
+
+  return <>
+    <Button type="button" variant="danger" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+      <Trash2 size={15} />{label}
+    </Button>
+    <dialog ref={dialog} aria-labelledby={title} aria-describedby={description}
+      className="fixed inset-0 m-auto w-[min(calc(100vw-2rem),28rem)] rounded-3xl border border-stone-200 bg-white p-6 text-ink shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      onCancel={event => { if (pending) event.preventDefault(); }}>
+      <h2 id={title} className="text-xl font-bold text-forest">{label}</h2>
+      <p id={description} className="mt-2 text-sm text-muted">{message}</p>
+      <form action={run} className="mt-5 grid gap-4">
+        {state.error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">{state.error}</p>}
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="secondary" autoFocus disabled={pending} onClick={() => dialog.current?.close()}>Cancel</Button>
+          <Button type="submit" variant="danger" disabled={pending}>
+            {pending ? <LoaderCircle size={15} className="motion-safe:animate-spin" /> : <Trash2 size={15} />}
+            {pending ? "Deleting…" : label}
+          </Button>
+        </div>
+      </form>
+    </dialog>
+  </>;
 }

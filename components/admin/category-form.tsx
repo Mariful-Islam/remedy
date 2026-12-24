@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
-import { Save } from "lucide-react";
+import { LoaderCircle, Save } from "lucide-react";
 import { saveCategory } from "@/app/admin/(protected)/categories/actions";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,8 @@ import { slugify } from "@/lib/site";
 export type EditableCategory = {
   id: string;
   name: string;
+  nameBn: string;
+  descriptionBn: string;
   slug: string;
   description: string;
   parentId: string | null;
@@ -79,6 +81,12 @@ export function CategoryForm({
           placeholder="What this topic covers"
         />
       </Field>
+      <Field label="Name · বাংলা">
+        <Input name="nameBn" defaultValue={category?.nameBn} maxLength={100} aria-label="Bengali category name" />
+      </Field>
+      <Field label="Description · বাংলা">
+        <Textarea name="descriptionBn" defaultValue={category?.descriptionBn} maxLength={500} aria-label="Bengali category description" />
+      </Field>
       {state.error && (
         <p role="alert" className="text-sm text-red-700">
           {state.error}
@@ -90,7 +98,7 @@ export function CategoryForm({
         </p>
       )}
       <Button disabled={pending}>
-        <Save size={17} />
+        {pending ? <LoaderCircle size={17} className="motion-safe:animate-spin" /> : <Save size={17} />}
         {pending ? "Saving…" : category ? "Save changes" : "Create category"}
       </Button>
     </form>

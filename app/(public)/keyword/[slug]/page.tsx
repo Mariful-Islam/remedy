@@ -1,3 +1,4 @@
+import { translator } from "@/lib/preferences";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -33,13 +34,14 @@ export default async function KeywordPage({ params, searchParams }: Props) {
   const { page } = await searchParams;
   const keyword = await getKeyword(slug);
   if (!keyword) notFound();
+  const t = await translator();
   const result = await listPosts(
     { keywords: { some: { id: keyword.id } } },
     readPage(page),
   );
   return (
     <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
-      <p className="mb-2 text-sm font-semibold text-moss">Keyword</p>
+      <p className="mb-2 text-sm font-semibold text-moss">{t("Keyword", "কীওয়ার্ড")}</p>
       <h1 className="mb-8 font-serif text-4xl font-bold text-forest">
         {keyword.name}
       </h1>

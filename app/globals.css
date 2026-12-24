@@ -14,3 +14,39 @@
 html:has(#mobile-menu[open]) {
   overflow: hidden;
 }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-cream: #101b16;
+  --color-ink: #e7efe9;
+  --color-muted: #adbbb0;
+  --color-forest: #b5dfc2;
+  --color-forest-dark: #132920;
+  --color-moss: #a0c9aa;
+  --color-sage: #253d31;
+  --color-stone-200: #394a40;
+  --color-stone-100: #2b3e32;
+  --color-stone-50: #23372a;
+}
+[data-theme="dark"] :is(.bg-white, .bg-white\/60, .bg-white\/50) { background-color: #192820; }
+[data-theme="dark"] .bg-forest { background-color: #264b39; }
+[data-theme="dark"] .hover\:bg-forest-dark:hover { background-color: #1b3628; }
+[data-theme="dark"] .app-surface { background-color: #17271e; }
+[data-theme="dark"] .hero-copy { color: var(--color-muted); }
+[data-theme="dark"] :is(.text-stone-600, .text-stone-700, .text-stone-800) { color: var(--color-muted); }
+
+@keyframes rr-enter {
+  from { opacity: 0; translate: 0 7px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes rr-drawer {
+  from { opacity: 0; translate: 38px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route-enter, .popover-enter, dialog[open] { animation: rr-enter 220ms ease-out both; }
+  #mobile-menu[open] { animation-name: rr-drawer; }
+  body, header, button, input, select, textarea { transition: background-color 180ms, color 180ms, border-color 180ms, box-shadow 180ms; }
+}
+[aria-expanded="true"] > .disclosure-arrow { rotate: 180deg; }
+.disclosure-arrow { transition: rotate 180ms ease; }

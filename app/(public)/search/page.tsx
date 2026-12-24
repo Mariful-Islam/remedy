@@ -1,3 +1,4 @@
+import { translator, preferences } from "@/lib/preferences";
 import type { Metadata } from "next";
 import { Search } from "lucide-react";
 import { getCategories, listPosts, readPage } from "@/lib/content";
@@ -45,12 +46,16 @@ export default async function SearchPage({
 }: {
   searchParams: SearchParams;
 }) {
+  const t = await translator();
   const { q, categorySlug, sort, page } = await readFilters(searchParams);
-  const categories = await getCategories();
+  const [categories, { lang }] = await Promise.all([getCategories(), preferences()]);
   const selectedCategory = categories.find((category) => category.slug === categorySlug);
   const where = {
     ...(q ? { OR: [
       { title: { contains: q, mode: "insensitive" as const } },
+      { titleBn: { contains: q, mode: "insensitive" as const } },
+      { excerptBn: { contains: q, mode: "insensitive" as const } },
+      { category: { nameBn: { contains: q, mode: "insensitive" as const } } },
       { excerpt: { contains: q, mode: "insensitive" as const } },
       { keywords: { some: { name: { contains: q, mode: "insensitive" as const } } } },
       { category: { name: { contains: q, mode: "insensitive" as const } } },
@@ -66,35 +71,30 @@ export default async function SearchPage({
   return (
     <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
       <div className="mb-9 max-w-2xl">
-        <h1 className="font-serif text-4xl font-bold text-forest sm:text-5xl">
-          Article library
-        </h1>
-        <p className="my-4 text-muted">
-          Discover our latest articles and explore topics that matter to you.
-        </p>
+        <h1 className="font-serif text-4xl font-bold text-forest sm:text-5xl">{t('Article library', 'লেখার সংগ্রহ')}</h1>
+        <p className="my-4 text-muted">{t('Discover our latest articles and explore topics that matter to you.', 'আমাদের সাম্প্রতিক লেখা পড়ুন এবং আপনার পছন্দের বিষয় খুঁজে নিন।')}</p>
         <form action="/search" className="flex flex-wrap gap-2">
-          <select name="category" defaultValue={categorySlug} aria-label="Filter by topic" className="max-w-40 rounded-xl border border-stone-200 bg-white px-3 text-sm text-forest">
-            <option value="">All topics</option>
-            {categories.map((category) => <option key={category.id} value={category.slug}>{category.name}</option>)}
+          <select name="category" defaultValue={categorySlug} aria-label={t("Filter by topic", "বিষয় অনুযায়ী বাছাই করুন")} className="max-w-40 rounded-xl border border-stone-200 bg-white px-3 text-sm text-forest">
+            <option value="">{t('All topics', 'সব বিষয়')}</option>
+            {categories.map((category) => <option key={category.id} value={category.slug}>{lang === "bn" && category.nameBn ? category.nameBn : category.name}</option>)}
           </select>
-          <select name="sort" defaultValue={sort} aria-label="Sort articles" className="rounded-xl border border-stone-200 bg-white px-3 text-sm text-forest">
-            <option value="newest">Newest</option><option value="oldest">Oldest</option><option value="title">Title A–Z</option>
+          <select name="sort" defaultValue={sort} aria-label={t("Sort articles", "লেখা সাজান")} className="rounded-xl border border-stone-200 bg-white px-3 text-sm text-forest">
+            <option value="newest">{t('Newest', 'নতুন আগে')}</option><option value="oldest">{t('Oldest', 'পুরোনো আগে')}</option><option value="title">{t('Title A–Z', 'শিরোনাম অনুযায়ী')}</option>
           </select>
           <Input
             name="q"
             defaultValue={q}
-            placeholder="Search topics, articles or keywords"
-            aria-label="Search articles"
+            placeholder={t("Search topics, articles or keywords", "বিষয়, লেখা বা কীওয়ার্ড খুঁজুন")}
+            aria-label={t("Search articles", "লেখা খুঁজুন")}
           />
           <Button>
             <Search size={17} />
-            Search
+            {t("Search", "খুঁজুন")}
           </Button>
         </form>
       </div>
       <p className="mb-5 text-sm text-muted">
-        {result.count} {result.count === 1 ? "article" : "articles"}{" "}
-        {q && <> matching “{q}”</>}
+        {t(`${result.count} ${result.count === 1 ? "article" : "articles"}${q ? ` matching “${q}”` : ""}`, `${q ? `“${q}” অনুসন্ধানে ` : ""}${result.count.toLocaleString("bn-BD")}টি লেখা`)}
       </p>
       <ArticleGrid posts={result.posts} />
       <Pagination

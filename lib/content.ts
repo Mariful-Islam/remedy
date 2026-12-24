@@ -17,7 +17,7 @@ const publicCache = { tags: [publicContentTag], revalidate: 300 };
 
 export const getCategories = cache(unstable_cache(
   () => prisma.category.findMany({
-    select: { id: true, parentId: true, name: true, slug: true, description: true },
+    select: { id: true, parentId: true, name: true, slug: true, description: true, nameBn: true, descriptionBn: true },
     orderBy: { name: "asc" },
   }),
   ["public-categories"],
@@ -29,12 +29,15 @@ export const articleCardSelect = {
   slug: true,
   title: true,
   excerpt: true,
+  titleBn: true,
+  excerptBn: true,
+  bodyBn: true,
   coverImage: true,
   coverAlt: true,
   publishedAt: true,
   createdAt: true,
   contentHtml: true,
-  category: { select: { slug: true, name: true } },
+  category: { select: { slug: true, name: true, nameBn: true } },
 } satisfies Prisma.PostSelect;
 
 export type ArticleCardPost = Omit<
@@ -84,15 +87,12 @@ export function descendantIds(
   }
   return [...result];
 }
-export function categoryPath(
-  id: string,
-  categories: {
+export function categoryPath<T extends {
     id: string;
     parentId: string | null;
     name: string;
     slug: string;
-  }[],
-) {
+  }>(id: string, categories: T[]) {
   const paths: typeof categories = [];
   const seen = new Set<string>();
   let cur = categories.find((c) => c.id === id);

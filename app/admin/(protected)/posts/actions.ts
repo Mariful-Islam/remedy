@@ -18,6 +18,9 @@ import { revalidateTag } from "next/cache";
 import { publicContentTag } from "@/lib/content";
 const postSchema = z.object({
   title: z.string().min(3, "Enter an article title.").max(180),
+  titleBn: z.string().max(180),
+  excerptBn: z.string().max(500),
+  bodyBn: z.string().max(80000),
   slug: slugSchema,
   excerpt: z.string().min(10, "Enter a short excerpt.").max(500),
   categoryId: z.string().min(1, "Select a category."),
@@ -66,6 +69,9 @@ export async function savePost(
     const title = readText(form, "title");
     const data = postSchema.parse({
       title,
+      titleBn: readText(form, "titleBn"),
+      excerptBn: readText(form, "excerptBn"),
+      bodyBn: readText(form, "bodyBn"),
       slug: normalizedSlug(form, title),
       excerpt: readText(form, "excerpt"),
       categoryId: readText(form, "categoryId"),

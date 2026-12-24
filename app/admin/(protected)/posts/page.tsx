@@ -1,3 +1,4 @@
+import { translator } from "@/lib/preferences";
 import Link from "next/link";
 import { Plus, Search, Pencil, ExternalLink } from "lucide-react";
 import { prisma } from "@/lib/db";
@@ -11,14 +12,16 @@ import { readPage } from "@/lib/content";
 export default async function PostsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; status?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; page?: string; source?: string }>;
 }) {
-  const p = await searchParams;
+  const [p, t] = await Promise.all([searchParams, translator()]);
   const q = (p.q || "").trim().slice(0, 120);
   const status =
     p.status === "DRAFT" || p.status === "PUBLISHED" ? p.status : undefined;
+  const authorSubmissions = p.source === "author";
   const where: Prisma.PostWhereInput = {
     status,
+    ...(authorSubmissions ? { memberId: { not: null } } : {}),
     ...(q
       ? {
           OR: [
@@ -40,16 +43,16 @@ export default async function PostsPage({
   });
   const pageHref = (page: number) =>
     "/admin/posts?" +
-    new URLSearchParams({ q, status: status || "", page: String(page) });
+    new URLSearchParams({ q, status: status || "", source: authorSubmissions ? "author" : "", page: String(page) });
   return (
     <>
       <PageHeader
-        title="Articles"
-        description="Create, edit and publish your journal articles."
+        title={t("Articles", "লেখা")}
+        description={t("Create, edit and publish your journal articles.", "জার্নালের লেখা তৈরি, সম্পাদনা ও প্রকাশ করুন।")}
         action={
           <Link href="/admin/posts/new" className={primaryLink}>
             <Plus size={18} />
-            New article
+            {t("New article", "নতুন লেখা")}
           </Link>
         }
       />
@@ -58,29 +61,33 @@ export default async function PostsPage({
           <Input
             name="q"
             defaultValue={q}
-            placeholder="Search by article title"
-            aria-label="Search articles"
+            placeholder={t("Search by article title", "শিরোনাম দিয়ে লেখা খুঁজুন")}
+            aria-label={t("Search articles", "লেখা খুঁজুন")}
             className="sm:max-w-xs"
           />
           <Select
             name="status"
             defaultValue={status || ""}
-            aria-label="Filter by status"
+            aria-label={t("Filter by status", "অবস্থা অনুযায়ী বাছাই করুন")}
           >
-            <option value="">All statuses</option>
-            <option value="PUBLISHED">Published</option>
-            <option value="DRAFT">Draft</option>
+            <option value="">{t("All statuses", "সব অবস্থা")}</option>
+            <option value="PUBLISHED">{t("Published", "প্রকাশিত")}</option>
+            <option value="DRAFT">{t("Draft", "খসড়া")}</option>
+          </Select>
+          <Select name="source" defaultValue={authorSubmissions ? "author" : ""} aria-label={t("Filter by source", "উৎস অনুযায়ী বাছাই করুন")}>
+            <option value="">{t("All sources", "সব উৎস")}</option>
+            <option value="author">{t("Author submissions", "লেখকের জমা দেওয়া লেখা")}</option>
           </Select>
           <Button variant="secondary">
             <Search size={17} />
-            Filter
+            {t("Filter", "বাছাই করুন")}
           </Button>
         </form>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-stone-200 text-muted">
               <tr>
-                {["Article", "Category", "Status", "Updated", "Actions"].map(
+                {[t("Article", "লেখা"), t("Category", "বিভাগ"), t("Status", "অবস্থা"), t("Updated", "হালনাগাদ"), t("Actions", "কার্যক্রম")].map(
                   (t) => (
                     <th key={t} className="px-2 pb-3 font-medium">
                       {t}
@@ -114,7 +121,7 @@ export default async function PostsPage({
                           : "bg-amber-50 text-amber-700")
                       }
                     >
-                      {p.status === "PUBLISHED" ? "Published" : "Draft"}
+                      {p.status === "PUBLISHED" ? t("Published", "প্রকাশিত") : p.memberId ? t("Awaiting review", "পর্যালোচনার অপেক্ষায়") : t("Draft", "খসড়া")}
                     </span>
                   </td>
                   <td className="whitespace-nowrap px-2 text-muted">
@@ -146,7 +153,7 @@ export default async function PostsPage({
               {!posts.length && (
                 <tr>
                   <td colSpan={5} className="py-12 text-center text-muted">
-                    No articles found.
+                    {t("No articles found.", "কোনো লেখা পাওয়া যায়নি।")}
                   </td>
                 </tr>
               )}
@@ -163,7 +170,7 @@ export default async function PostsPage({
                 className="rounded-lg border border-stone-200 p-2"
                 href={pageHref(page - 1)}
               >
-                Previous
+                {t("Previous", "আগের পৃষ্ঠা")}
               </Link>
             )}
             {page < pages && (
@@ -171,7 +178,7 @@ export default async function PostsPage({
                 className="rounded-lg border border-stone-200 p-2"
                 href={pageHref(page + 1)}
               >
-                Next
+                {t("Next", "পরের পৃষ্ঠা")}
               </Link>
             )}
           </div>

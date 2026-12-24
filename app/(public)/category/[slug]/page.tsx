@@ -1,3 +1,5 @@
+import { CategoryBranch } from "@/components/public/header-menu";
+import { preferences, translator } from "@/lib/preferences";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -39,6 +41,12 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const categories = await getCategories();
   const category = categories.find((c) => c.slug === slug);
   if (!category) notFound();
+  const [{ lang }, t] = await Promise.all([preferences(), translator()]);
+  const displayName = (entry: (typeof categories)[number]) => lang === "bn" && entry.nameBn ? entry.nameBn : entry.name;
+  function branch(entry: (typeof categories)[number]) {
+    const descendants = categories.filter(c => c.parentId === entry.id);
+    return <CategoryBranch key={entry.id} href={"/category/" + pathPart(entry.slug)} name={displayName(entry)} expandLabel={t("Expand subcategories", "উপবিভাগ দেখুন")}>{descendants.length ? descendants.map(branch) : null}</CategoryBranch>;
+  }
   const parents = categoryPath(category.id, categories);
   const children = categories.filter((c) => c.parentId === category.id);
   const result = await listPosts(
@@ -49,34 +57,27 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
       <nav
         className="mb-4 flex flex-wrap gap-2 text-sm text-muted"
-        aria-label="Breadcrumb"
+        aria-label={t("Breadcrumb", "পৃষ্ঠার অবস্থান")}
       >
-        <Link href="/">Home</Link>
+        <Link href="/">{t("Home", "প্রচ্ছদ")}</Link>
         {parents.map((c) => (
           <span key={c.id}>
             {" "}
-            / <Link href={"/category/" + pathPart(c.slug)}>{c.name}</Link>
+            / <Link href={"/category/" + pathPart(c.slug)}>{displayName(c)}</Link>
           </span>
         ))}
       </nav>
       <h1 className="font-serif text-4xl font-bold text-forest sm:text-5xl">
-        {category.name}
+        {displayName(category)}
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
-        {category.description}
+        {lang === "bn" && category.descriptionBn ? category.descriptionBn : category.description}
       </p>
       {!!children.length && (
-        <div className="mt-6 flex flex-wrap gap-2">
-          {children.map((c) => (
-            <Link
-              key={c.id}
-              href={"/category/" + pathPart(c.slug)}
-              className="rounded-full border border-stone-200 bg-white px-4 py-2 text-sm font-semibold text-forest hover:bg-sage"
-            >
-              {c.name}
-            </Link>
-          ))}
-        </div>
+        <section className="mt-6 max-w-2xl rounded-2xl border border-stone-200 bg-white p-3" aria-label={t("Category hierarchy", "বিভাগের স্তর")}>
+          <p className="border-b border-stone-200 px-3 py-2 text-sm font-bold text-forest">{displayName(category)}</p>
+          <div className="ml-3 border-l border-stone-200 pl-2">{children.map(branch)}</div>
+        </section>
       )}
       <div className="mt-10">
         <ArticleGrid posts={result.posts} />

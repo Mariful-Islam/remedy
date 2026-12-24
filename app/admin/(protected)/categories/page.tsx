@@ -5,7 +5,7 @@ import { CategoryForm } from "@/components/admin/category-form";
 import { DeleteForm } from "@/components/admin/delete-form";
 import { deleteCategory } from "./actions";
 import { panelClass } from "@/components/ui/styles";
-import { Folder, FolderTree } from "lucide-react";
+import { ChevronDown, Folder, FolderTree } from "lucide-react";
 export default async function CategoriesPage({
   searchParams,
 }: {
@@ -30,6 +30,29 @@ export default async function CategoriesPage({
       id: r.category.id,
       label: r.path.map((x) => x.name).join(" / "),
     }));
+  function renderBranch(category: (typeof categories)[number], depth: number) {
+    const blocked = new Set(descendantIds(category.id, categories));
+    const children = categories.filter(child => child.parentId === category.id);
+    return <div key={category.id}>
+      <details className="group rounded-xl hover:bg-white open:bg-white">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
+          <Folder size={18} className="shrink-0 text-moss" />
+          <span className="min-w-0 flex-1">
+            <span className="block break-words font-semibold text-forest">{category.name}</span>
+            <span className="block text-xs text-muted">{["Main category", "Subcategory", "Third-level category"][depth]} · {category._count.posts} articles</span>
+          </span>
+          <span className="text-sm font-semibold text-moss">Edit</span>
+          <ChevronDown size={16} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="popover-enter space-y-4 border-t border-stone-200 p-4">
+          <CategoryForm category={category} parents={parents.filter(parent => !blocked.has(parent.id))} />
+          <DeleteForm action={deleteCategory.bind(null, category.id)} message="Delete this category? Categories with children or articles cannot be deleted." />
+        </div>
+      </details>
+      {!!children.length && <div className="ml-4 border-l border-stone-200 pl-2">{children.map(child => renderBranch(child, depth + 1))}</div>}
+    </div>;
+  }
+
   return (
     <>
       <PageHeader
@@ -57,47 +80,11 @@ export default async function CategoriesPage({
             Category hierarchy
           </h2>
           <div className="space-y-2">
-            {rows.map(({ category: c, path }) => {
-              const blocked = new Set(descendantIds(c.id, categories));
-              return (
-                <details
-                  key={c.id}
-                  className="rounded-xl border border-stone-200 bg-white"
-                >
-                  <summary className="flex cursor-pointer list-none items-center gap-3 p-3 hover:bg-cream [&::-webkit-details-marker]:hidden">
-                    <span
-                      style={{ width: (path.length - 1) * 14 }}
-                      className="shrink-0"
-                    />
-                    <Folder size={19} className="shrink-0 text-moss" />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-forest">{c.name}</p>
-                      <p className="truncate text-xs text-muted">
-                        {path.length === 1
-                          ? "Main category"
-                          : path.length === 2
-                            ? "Subcategory"
-                            : "Third-level category"}{" "}
-                        · {c._count.posts} articles
-                      </p>
-                    </div>
-                    <span className="text-sm font-semibold text-moss">
-                      Edit
-                    </span>
-                  </summary>
-                  <div className="space-y-4 border-t border-stone-200 p-4">
-                    <CategoryForm
-                      category={c}
-                      parents={parents.filter((p) => !blocked.has(p.id))}
-                    />
-                    <DeleteForm
-                      action={deleteCategory.bind(null, c.id)}
-                      message="Delete this category? Categories with children or articles cannot be deleted."
-                    />
-                  </div>
-                </details>
-              );
-            })}
+            {categories.filter(category => category.parentId === null).map(category => (
+              <section key={category.id} className="rounded-2xl border border-stone-200 bg-cream p-2">
+                {renderBranch(category, 0)}
+              </section>
+            ))}
             {!rows.length && (
               <p className="py-8 text-center text-muted">
                 No categories yet. Create your first category.

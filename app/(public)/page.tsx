@@ -1,3 +1,4 @@
+import { preferences, translator } from "@/lib/preferences";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Hero } from "@/components/public/hero";
@@ -19,9 +20,11 @@ export const metadata: Metadata = {
   },
 };
 export default async function Home() {
-  const [categories, { featured, latest }] = await Promise.all([
+  const t = await translator();
+  const [categories, { featured, latest }, { lang }] = await Promise.all([
     getCategories(),
     getHomePosts(),
+    preferences(),
   ]);
   const featurePosts = featured.length ? featured : latest.slice(0, 3);
   const latestPosts = latest.filter((post) => !featurePosts.some((feature) => feature.id === post.id));
@@ -40,59 +43,42 @@ export default async function Home() {
       <Hero />
       <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
         <div className="mb-6">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-moss">
-            Find your focus
-          </p>
-          <h2 className="font-serif text-3xl font-bold text-forest sm:text-4xl">
-            Explore by topic
-          </h2>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-moss">{t('Find your focus', 'আপনার পছন্দের বিষয়')}</p>
+          <h2 className="font-serif text-3xl font-bold text-forest sm:text-4xl">{t('Explore by topic', 'বিষয় অনুযায়ী দেখুন')}</h2>
         </div>
-        <TopicGrid categories={categories.filter((c) => !c.parentId)} />
+        <TopicGrid categories={categories.filter((c) => !c.parentId).map(c => ({ ...c, name: lang === "bn" && c.nameBn ? c.nameBn : c.name }))} />
       </section>
       <section className="mx-auto max-w-7xl px-5 pb-14 lg:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-moss">
-              From the journal
-            </p>
-            <h2 className="font-serif text-3xl font-bold text-forest sm:text-4xl">
-              Featured reading
-            </h2>
+            <p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-moss">{t('From the journal', 'জার্নাল থেকে')}</p>
+            <h2 className="font-serif text-3xl font-bold text-forest sm:text-4xl">{t('Featured reading', 'নির্বাচিত লেখা')}</h2>
           </div>
           <Link
             href="/search"
             className="text-sm font-semibold text-moss underline decoration-moss/40 underline-offset-4"
-          >
-            Browse all articles
-          </Link>
+          >{t('Browse all articles', 'সব লেখা দেখুন')}</Link>
         </div>
         <ArticleGrid posts={featurePosts} />
       </section>
       {!!latestPosts.length && (
         <section className="bg-white/60">
           <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
-            <h2 className="mb-6 font-serif text-3xl font-bold text-forest sm:text-4xl">
-              Latest articles
-            </h2>
+            <h2 className="mb-6 font-serif text-3xl font-bold text-forest sm:text-4xl">{t('Latest articles', 'সাম্প্রতিক লেখা')}</h2>
             <ArticleGrid posts={latestPosts} />
           </div>
         </section>
       )}
       <section className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
         <div className="rounded-[2rem] bg-forest px-7 py-10 text-white sm:p-12">
-          <h2 className="max-w-xl font-serif text-3xl font-bold">
-            Your wellbeing deserves honest information.
-          </h2>
+          <h2 className="max-w-xl font-serif text-3xl font-bold">{t('Your wellbeing deserves honest information.', 'আপনার সুস্থতার জন্য নির্ভরযোগ্য তথ্য।')}</h2>
           <p className="mt-3 max-w-2xl leading-relaxed text-white/75">
-            We believe curiosity, caution and evidence belong together. Learn
-            how articles are prepared and what our content can and cannot do.
+            {t("We believe curiosity, caution and evidence belong together. Learn how articles are prepared and what our content can and cannot do.", "কৌতূহল, সতর্কতা ও প্রমাণকে আমরা একসঙ্গে গুরুত্ব দিই। লেখা কীভাবে তৈরি হয় এবং এই তথ্যের সীমা কোথায়, তা জানুন।")}
           </p>
           <Link
             href="/editorial-policy"
             className="mt-6 inline-flex rounded-xl bg-white px-5 py-3 text-sm font-semibold text-forest"
-          >
-            Read our editorial policy
-          </Link>
+          >{t('Read our editorial policy', 'সম্পাদকীয় নীতি পড়ুন')}</Link>
         </div>
       </section>
     </>
