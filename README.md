@@ -75,6 +75,12 @@ Requirements: Node.js 20.19+ (LTS recommended), npm, PostgreSQL 16+ and a persis
 
    Configure your domain's reverse proxy to port 3000 and enable HTTPS. Limit database access to trusted hosts, and restrict upload directory permissions to the application user. Apply regular dependency/security updates. Back up the PostgreSQL database and upload directory together.
 
+## Vercel with Prisma Postgres
+
+Connect the Prisma Postgres database to the Vercel project and enable the integration variables for the deployment environment you use. When `DATABASE_URL` is unset, the app checks `DATABASE_URL_POOLED`, `DATABASE_URL_POSTGRES_URL`, and `DATABASE_URL_PRISMA_DATABASE_URL` in that order. Redeploy after changing environment variables.
+
+For `npm run db:migrate`, set `DATABASE_URL` to the direct PostgreSQL connection string (`DATABASE_URL_POSTGRES_URL` in the integration). The Prisma schema and seed command use `DATABASE_URL` directly.
+
 ## CMS capabilities
 
 - Create, edit, delete, publish or retain drafts; featured articles; author, real reviewer and references.
