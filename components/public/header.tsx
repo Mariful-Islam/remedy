@@ -86,7 +86,6 @@ export async function Header() {
   );
 
   const links = [
-    ["/", t("Home", "প্রচ্ছদ")],
     ["/search", t("Journal", "জার্নাল")],
     ["/programs", t("Programs", "প্রোগ্রাম")],
     [

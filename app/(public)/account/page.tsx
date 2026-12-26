@@ -1,4 +1,6 @@
+import { PublicPageGuide } from "@/components/public/public-page-guide";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { getMember } from "@/lib/members";
 import { prisma } from "@/lib/db";
 import { translator } from "@/lib/preferences";
@@ -7,6 +9,12 @@ import { Button } from "@/components/ui/button";
 import { ActionForm } from "@/components/ui/action-form";
 import { FormField, inputStyle } from "@/components/ui/form-field";
 import { memberAccess, memberLogout, submitArticle } from "./actions";
+
+export const metadata: Metadata = {
+  title: "Your NatureMedi Account",
+  description: "Sign in or create an account to track program progress or submit an article for editorial review.",
+  robots: { index: false, follow: true },
+};
 
 const panel = "rounded-3xl border border-stone-200 bg-white p-6 sm:p-8";
 
@@ -63,5 +71,6 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         </section>
       </div> : <Link className="inline-flex rounded-xl bg-forest px-5 py-3 font-semibold text-white" href="/programs">{t("Browse programs", "প্রোগ্রাম দেখুন")}</Link>}
     </>}
+    <PublicPageGuide page="account" />
   </section>;
 }

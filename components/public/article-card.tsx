@@ -4,18 +4,15 @@ import Link from "next/link";
 import { Leaf, Clock3 } from "lucide-react";
 import type { ArticleCardPost } from "@/lib/content";
 import { formatDate, pathPart, readingTime } from "@/lib/site";
-export async function ArticleCard({ post }: { post: ArticleCardPost }) {
+export async function ArticleCard({ post, headingLevel }: { post: ArticleCardPost; headingLevel: 2 | 3 }) {
   const [{ lang }, t] = await Promise.all([preferences(), translator()]);
   const local = (english: string, bengali: string) => lang === "bn" && bengali ? bengali : english;
   const title = local(post.title, post.titleBn);
   const minutes = readingTime(local(post.contentHtml, post.bodyBn));
+  const Heading = headingLevel === 3 ? "h3" : "h2";
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
-      <Link
-        href={"/articles/" + pathPart(post.slug)}
-        aria-label={title}
-        className="relative block aspect-[16/10] overflow-hidden bg-sage"
-      >
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
+      <div className="relative aspect-[16/10] overflow-hidden bg-sage">
         {post.coverImage ? (
           <CoverImage
             src={post.coverImage}
@@ -28,22 +25,19 @@ export async function ArticleCard({ post }: { post: ArticleCardPost }) {
             <Leaf className="size-16 text-moss/50" strokeWidth={1} />
           </div>
         )}
-      </Link>
+      </div>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <Link
-          href={"/category/" + pathPart(post.category.slug)}
-          className="mb-3 text-xs font-bold uppercase tracking-widest text-moss"
-        >
+        <p className="mb-3 text-xs font-bold uppercase tracking-widest text-moss">
           {local(post.category.name, post.category.nameBn)}
-        </Link>
-        <h2 className="font-serif text-[1.45rem] font-bold leading-snug text-forest">
+        </p>
+        <Heading className="font-serif text-[1.45rem] font-bold leading-snug text-forest">
           <Link
             href={"/articles/" + pathPart(post.slug)}
-            className="hover:underline"
+            className="hover:underline after:absolute after:inset-0 group-focus-within:underline"
           >
             {title}
           </Link>
-        </h2>
+        </Heading>
         <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted">
           {local(post.excerpt, post.excerptBn)}
         </p>

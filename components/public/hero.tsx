@@ -9,12 +9,9 @@ export async function Hero() {
     <section className="mx-auto max-w-7xl px-5 pt-7 lg:px-8 lg:pt-10">
       <div className="grid overflow-hidden rounded-[2rem] app-surface bg-[#e9eee4] lg:grid-cols-[1fr_1fr]">
         <div className="flex flex-col items-start justify-center px-7 py-12 sm:px-14 sm:py-16 lg:py-20">
-          <div className="mb-6 flex items-center gap-2 text-xs font-bold uppercase tracking-[.19em] text-moss">
-            <Leaf size={16} /> {t("The natural wellness journal", "প্রাকৃতিক সুস্থতার জার্নাল")}
-          </div>
           <h1 className="max-w-xl font-serif text-4xl font-bold leading-[1.09] tracking-tight text-forest sm:text-5xl lg:text-[3.7rem]">
-            {t("Wellness begins with", "সুস্থতার শুরু")}{" "}
-            <span className="italic font-normal text-moss">{t('understanding.', 'বোঝাপড়া থেকে।')}</span>
+            {t("Natural wellness", "প্রাকৃতিক সুস্থতার")}{" "}
+            <span className="italic font-normal text-moss">{t("journal", "জার্নাল")}</span>
           </h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed hero-copy text-[#40594a] sm:text-lg">{t('Explore natural wellness, learn to evaluate health information, and\n            make more informed choices about recovery and care.', 'প্রাকৃতিক সুস্থতা সম্পর্কে জানুন, স্বাস্থ্যতথ্য যাচাই করতে শিখুন এবং যত্নের বিষয়ে জেনে সিদ্ধান্ত নিন।')}</p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -22,7 +19,7 @@ export async function Hero() {
             <Link
               href="/programs"
               className="inline-flex items-center rounded-xl border border-forest/25 px-5 py-3 text-sm font-semibold text-forest hover:bg-white/50"
-            >{t('Our approach', 'আমাদের পদ্ধতি')}</Link>
+            >{t('Browse wellness programs', 'সুস্থতার প্রোগ্রাম দেখুন')}</Link>
           </div>
         </div>
         <div className="relative min-h-[260px] overflow-hidden bg-[#d6dfcc] lg:min-h-[490px]">

@@ -8,7 +8,7 @@ export async function Footer() {
       <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
         <div className="grid gap-9 border-b border-white/15 pb-9 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <Logo light />
+            <Logo light link={false} />
             <p className="mt-4 max-w-sm leading-relaxed text-white/70">{t('A thoughtful place to explore wellness, natural approaches and\n              better questions about your health.', 'সুস্থতা, প্রাকৃতিক পদ্ধতি ও স্বাস্থ্য নিয়ে গুরুত্বপূর্ণ প্রশ্ন জানার জায়গা।')}</p>
           </div>
           <div>

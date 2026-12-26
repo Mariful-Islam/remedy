@@ -1,8 +1,17 @@
+import { PublicPageGuide } from "@/components/public/public-page-guide";
+import { SharePage } from "@/components/public/share-page";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowUpRight, Sprout } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { localText, programKinds, readSteps } from "@/lib/programs";
 import { preferences, translator } from "@/lib/preferences";
+
+export const metadata: Metadata = {
+  title: "Wellness Programs",
+  description: "Browse NatureMedi wellness programs, preview their steps and track your progress with a participant account.",
+  alternates: { canonical: "/programs" },
+};
 
 export default async function Programs() {
   const [programs, { lang }, t] = await Promise.all([
@@ -24,5 +33,7 @@ export default async function Programs() {
         </Link>;
       })}
     </div> : <p className="mt-8 rounded-2xl border border-stone-200 bg-white p-6 text-muted">{t("No programs have been published yet.", "এখনও কোনো প্রোগ্রাম প্রকাশিত হয়নি।")}</p>}
+    <PublicPageGuide page="programs" />
+    <SharePage path="/programs" title={t("Wellness Programs", "সুস্থতার প্রোগ্রাম")} />
   </section>;
 }

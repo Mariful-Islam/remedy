@@ -1,15 +1,9 @@
 import Link from "next/link";
 import { PiPlantFill } from "react-icons/pi";
-export function Logo({ light = false }: { light?: boolean }) {
-  return (
-    <Link
-      href="/"
-      className={
-        "inline-flex items-center gap-1.5 sm:gap-2.5 " +
-        (light ? "text-white" : "text-forest")
-      }
-      aria-label="NatureMedi home"
-    >
+export function Logo({ light = false, link = true }: { light?: boolean; link?: boolean }) {
+  const className = "inline-flex items-center gap-1.5 sm:gap-2.5 " + (light ? "text-white" : "text-forest");
+  const mark = (
+    <>
       <span
         className={
           "flex size-8 shrink-0 sm:size-10 items-center justify-center rounded-full " +
@@ -22,6 +16,9 @@ export function Logo({ light = false }: { light?: boolean }) {
         NatureMedi
         <span className={light ? "text-lime-300" : "text-moss"}>.</span>
       </span>
-    </Link>
+    </>
   );
+  return link
+    ? <Link href="/" className={className} aria-label="NatureMedi home">{mark}</Link>
+    : <span className={className}>{mark}</span>;
 }

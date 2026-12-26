@@ -3,20 +3,21 @@ import type { ArticleCardPost } from "@/lib/content";
 import { ArticleCard } from "./article-card";
 import { BookOpen } from "lucide-react";
 import Link from "next/link";
-export async function ArticleGrid({ posts }: { posts: ArticleCardPost[] }) {
+export async function ArticleGrid({ posts, headingLevel = 2 }: { posts: ArticleCardPost[]; headingLevel?: 2 | 3 }) {
   const t = await translator();
+  const Heading = headingLevel === 3 ? "h3" : "h2";
   if (!posts.length)
     return (
       <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center">
         <BookOpen className="mx-auto mb-3 size-8 text-moss" />
-        <h2 className="font-serif text-xl font-bold text-forest">{t('No articles found', 'কোনো লেখা পাওয়া যায়নি')}</h2>
+        <Heading className="font-serif text-xl font-bold text-forest">{t('No articles found', 'কোনো লেখা পাওয়া যায়নি')}</Heading>
         <p className="mt-2 text-muted">{t('Try another topic or search term.', 'অন্য বিষয় বা শব্দ দিয়ে খুঁজুন।')}</p>
       </div>
     );
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {posts.map((post) => (
-        <ArticleCard key={post.id} post={post} />
+        <ArticleCard key={post.id} post={post} headingLevel={headingLevel} />
       ))}
     </div>
   );

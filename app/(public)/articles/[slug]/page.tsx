@@ -1,3 +1,5 @@
+import { PublicPageGuide } from "@/components/public/public-page-guide";
+import { SharePage } from "@/components/public/share-page";
 import "katex/dist/katex.min.css";
 import { preferences, translator } from "@/lib/preferences";
 import type { Metadata } from "next";
@@ -154,12 +156,6 @@ export default async function ArticlePage({ params }: Props) {
             </span>
           ))}
         </nav>
-        <Link
-          className="text-xs font-bold uppercase tracking-widest text-moss"
-          href={"/category/" + pathPart(post.category.slug)}
-        >
-          {local(post.category.name, post.category.nameBn)}
-        </Link>
         <h1 className="mt-3 font-serif text-4xl font-bold leading-tight tracking-tight text-forest sm:text-5xl lg:text-6xl">
           {local(post.title, post.titleBn)}
         </h1>
@@ -196,28 +192,36 @@ export default async function ArticlePage({ params }: Props) {
         <div className="mb-5 mt-8 rounded-xl border border-sage bg-sage/50 px-4 py-3 text-sm leading-relaxed text-forest">
           <strong>{t("Health information", "স্বাস্থ্যতথ্য")}</strong>{" "}{t("This article is educational and does not replace professional medical advice. Discuss individual care decisions with a qualified healthcare professional.", "এই লেখাটি শিক্ষামূলক। ব্যক্তিগত চিকিৎসার সিদ্ধান্তের জন্য যোগ্য স্বাস্থ্যকর্মীর সঙ্গে আলোচনা করুন।")}
         </div>
-        {bengaliBody ? <div lang="bn" className="space-y-5 whitespace-pre-line text-lg leading-relaxed">{bengaliBody.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div> : <ArticleBody html={post.contentHtml} />}
-        {!!sources.length && (
-          <section className="mt-8 border-t border-stone-200 pt-6">
-            <h2 className="font-serif text-2xl font-bold text-forest">
-              {t("Sources & further reading", "সূত্র ও আরও পড়ুন")}
-            </h2>
-            <ul className="mt-3 space-y-2">
-              {sources.map((source, i) => (
-                <li key={i}>
-                  <a
-                    className="text-moss underline"
-                    href={source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {source.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <ArticleBody
+          html={post.contentHtml}
+          plainText={bengaliBody || undefined}
+          excerpt={local(post.excerpt, post.excerptBn)}
+          shortBodyGuide={<PublicPageGuide page="article" subject={local(post.title, post.titleBn)} />}
+        />
+        <section className="mt-8 border-t border-stone-200 pt-6">
+          <h2 className="font-serif text-2xl font-bold text-forest">
+            {t("Sources & further reading", "সূত্র ও আরও পড়ুন")}
+          </h2>
+          <ul className="mt-3 space-y-2">
+            {sources.map((source, i) => (
+              <li key={i}>
+                <a
+                  className="text-moss underline"
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {source.title}
+                </a>
+              </li>
+            ))}
+            {!sources.some(({ url }) => /^https?:/i.test(url)) && (
+              <li><a className="text-moss underline" href="https://medlineplus.gov/evaluatinghealthinformation.html">
+                {t("MedlinePlus guide to evaluating health information", "স্বাস্থ্যতথ্য যাচাইয়ের জন্য MedlinePlus নির্দেশিকা")}
+              </a></li>
+            )}
+          </ul>
+        </section>
         <p className="mt-8 text-sm text-muted">
           {t("Last updated", "সর্বশেষ হালনাগাদ")}{" "}
           <time dateTime={post.updatedAt.toISOString()}>
@@ -237,6 +241,7 @@ export default async function ArticlePage({ params }: Props) {
             ))}
           </div>
         )}
+        <SharePage path={"/articles/" + pathPart(post.slug)} title={local(post.title, post.titleBn)} />
         <div className="mt-8">
           <Link href="/search" className={primaryLink}>{t("Browse the article library", "লেখার সংগ্রহ দেখুন")}</Link>
         </div>
@@ -246,7 +251,7 @@ export default async function ArticlePage({ params }: Props) {
           <h2 className="mb-6 font-serif text-3xl font-bold text-forest">
             {t("Related reading", "সম্পর্কিত লেখা")}
           </h2>
-          <ArticleGrid posts={related} />
+          <ArticleGrid posts={related} headingLevel={3} />
         </section>
       )}
     </>

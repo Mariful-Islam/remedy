@@ -1,3 +1,5 @@
+import { PublicPageGuide } from "@/components/public/public-page-guide";
+import { SharePage } from "@/components/public/share-page";
 import { CategoryBranch } from "@/components/public/header-menu";
 import { preferences, translator } from "@/lib/preferences";
 import type { Metadata } from "next";
@@ -29,7 +31,7 @@ export async function generateMetadata({
     pathPart(slug) +
     (readPage(page) > 1 ? "?page=" + readPage(page) : "");
   return {
-    title: category.name,
+    title: category.name + " Articles",
     description:
       category.description || "Explore articles about " + category.name + ".",
     alternates: { canonical },
@@ -47,7 +49,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     const descendants = categories.filter(c => c.parentId === entry.id);
     return <CategoryBranch key={entry.id} href={"/category/" + pathPart(entry.slug)} name={displayName(entry)} expandLabel={t("Expand subcategories", "উপবিভাগ দেখুন")}>{descendants.length ? descendants.map(branch) : null}</CategoryBranch>;
   }
-  const parents = categoryPath(category.id, categories);
+  const parents = categoryPath(category.id, categories).slice(0, -1);
   const children = categories.filter((c) => c.parentId === category.id);
   const result = await listPosts(
     { categoryId: { in: descendantIds(category.id, categories) } },
@@ -87,6 +89,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           base={"/category/" + pathPart(slug)}
         />
       </div>
+      <PublicPageGuide page="category" subject={displayName(category)} />
+      <SharePage path={"/category/" + pathPart(slug) + (result.page > 1 ? "?page=" + result.page : "")} title={displayName(category)} />
     </section>
   );
 }

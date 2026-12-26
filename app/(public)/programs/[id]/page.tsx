@@ -1,4 +1,9 @@
+import { PublicPageGuide } from "@/components/public/public-page-guide";
+import { SharePage } from "@/components/public/share-page";
 import Link from "next/link";
+import type { Metadata } from "next";
+import { cache } from "react";
+import { pathPart } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { Check, ChevronRight } from "lucide-react";
 import { prisma } from "@/lib/db";
@@ -8,10 +13,24 @@ import { preferences, translator } from "@/lib/preferences";
 import { ActionForm } from "@/components/ui/action-form";
 import { completeStep } from "./actions";
 
-export default async function ProgramDetail({ params }: { params: Promise<{ id: string }> }) {
+type Props = { params: Promise<{ id: string }> };
+
+const getProgram = cache((id: string) => prisma.program.findUnique({ where: { id, published: true } }));
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const program = await getProgram((await params).id);
+  if (!program) return { title: "Program not found", robots: { index: false } };
+  return {
+    title: program.title,
+    description: program.description.trim().replace(/\s+/g, " ").slice(0, 160) || "Preview the steps in this NatureMedi wellness program.",
+    alternates: { canonical: "/programs/" + pathPart(program.id) },
+  };
+}
+
+export default async function ProgramDetail({ params }: Props) {
   const { id } = await params;
   const [program, member, { lang }, t] = await Promise.all([
-    prisma.program.findUnique({ where: { id, published: true } }), getMember(), preferences(), translator(),
+    getProgram(id), getMember(), preferences(), translator(),
   ]);
   if (!program) notFound();
   const steps = readSteps(program.steps);
@@ -35,6 +54,7 @@ export default async function ProgramDetail({ params }: { params: Promise<{ id: 
       {member ? t("A participant account is required to save progress.", "অগ্রগতি সংরক্ষণের জন্য অংশগ্রহণকারী অ্যাকাউন্ট প্রয়োজন।") :
         <Link className="font-bold text-forest underline" href="/account">{t("Sign in or join as a participant to save progress", "অগ্রগতি সংরক্ষণ করতে প্রবেশ করুন বা অংশগ্রহণকারী হিসেবে যোগ দিন")}</Link>}
     </div>}
+    <h2 className="font-serif text-2xl font-bold text-forest">{t("Program steps", "প্রোগ্রামের ধাপ")}</h2>
     <ol className="grid gap-3">
       {steps.map((step, index) => {
         const done = completed.has(step.id);
@@ -62,5 +82,7 @@ export default async function ProgramDetail({ params }: { params: Promise<{ id: 
         </li>;
       })}
     </ol>
+    <PublicPageGuide page="program" subject={display(program.title, program.titleBn)} />
+    <SharePage path={"/programs/" + pathPart(program.id)} title={display(program.title, program.titleBn)} />
   </section>;
 }

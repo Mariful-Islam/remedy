@@ -318,12 +318,12 @@ export function MobileMenu({
               bg-cream px-5 py-4
             "
           >
-            <h2
+            <p
               id={titleId}
               className="text-lg font-semibold text-forest"
             >
               {labels.menu}
-            </h2>
+            </p>
 
             <button
               type="button"
@@ -349,7 +349,7 @@ export function MobileMenu({
               }
             }}
           >
-            {children}
+            {open && children}
           </nav>
         </div>
       </dialog>

@@ -1,3 +1,5 @@
+import { PublicPageGuide } from "@/components/public/public-page-guide";
+import { SharePage } from "@/components/public/share-page";
 import { preferences, translator } from "@/lib/preferences";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -7,10 +9,13 @@ import { ArticleGrid } from "@/components/public/article-grid";
 import { getCategories, getHomePosts } from "@/lib/content";
 import { SITE } from "@/lib/site";
 import { JsonLd } from "@/components/public/json-ld";
+const title = "Natural Wellness Journal";
 export const metadata: Metadata = {
+  title,
   alternates: { canonical: "/" },
   openGraph: {
     url: "/",
+    title,
     type: "website",
     siteName: SITE.name,
     description: SITE.description,
@@ -59,13 +64,13 @@ export default async function Home() {
             className="text-sm font-semibold text-moss underline decoration-moss/40 underline-offset-4"
           >{t('Browse all articles', 'সব লেখা দেখুন')}</Link>
         </div>
-        <ArticleGrid posts={featurePosts} />
+        <ArticleGrid posts={featurePosts} headingLevel={3} />
       </section>
       {!!latestPosts.length && (
         <section className="bg-white/60">
           <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
             <h2 className="mb-6 font-serif text-3xl font-bold text-forest sm:text-4xl">{t('Latest articles', 'সাম্প্রতিক লেখা')}</h2>
-            <ArticleGrid posts={latestPosts} />
+            <ArticleGrid posts={latestPosts} headingLevel={3} />
           </div>
         </section>
       )}
@@ -80,6 +85,8 @@ export default async function Home() {
             className="mt-6 inline-flex rounded-xl bg-white px-5 py-3 text-sm font-semibold text-forest"
           >{t('Read our editorial policy', 'সম্পাদকীয় নীতি পড়ুন')}</Link>
         </div>
+        <PublicPageGuide page="home" />
+        <SharePage path="/" title={t(title, "প্রাকৃতিক সুস্থতার জার্নাল")} />
       </section>
     </>
   );

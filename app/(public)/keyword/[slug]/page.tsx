@@ -1,3 +1,5 @@
+import { PublicPageGuide } from "@/components/public/public-page-guide";
+import { SharePage } from "@/components/public/share-page";
 import { translator } from "@/lib/preferences";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -22,7 +24,7 @@ export async function generateMetadata({
   if (!keyword) return { robots: { index: false } };
   const p = readPage(page);
   return {
-    title: keyword.name,
+    title: "Articles Tagged " + keyword.name,
     description: "Articles tagged " + keyword.name + ".",
     alternates: {
       canonical: "/keyword/" + pathPart(slug) + (p > 1 ? "?page=" + p : ""),
@@ -51,6 +53,8 @@ export default async function KeywordPage({ params, searchParams }: Props) {
         pages={result.pages}
         base={"/keyword/" + pathPart(slug)}
       />
+      <PublicPageGuide page="keyword" subject={keyword.name} />
+      <SharePage path={"/keyword/" + pathPart(slug) + (result.page > 1 ? "?page=" + result.page : "")} title={keyword.name} />
     </section>
   );
 }
