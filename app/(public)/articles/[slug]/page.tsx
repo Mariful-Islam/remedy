@@ -25,6 +25,7 @@ import {
 import { CoverImage } from "@/components/public/cover-image";
 import { ArticleBody } from "@/components/public/article-body";
 import { ArticleGrid } from "@/components/public/article-grid";
+import { JournalOverview } from "@/components/public/journal-overview";
 import { primaryLink } from "@/components/ui/styles";
 import { JsonLd } from "@/components/public/json-ld";
 import { cache } from "react";
@@ -198,30 +199,9 @@ export default async function ArticlePage({ params }: Props) {
           excerpt={local(post.excerpt, post.excerptBn)}
           shortBodyGuide={<PublicPageGuide page="article" subject={local(post.title, post.titleBn)} />}
         />
-        <section className="mt-8 border-t border-stone-200 pt-6">
-          <h2 className="font-serif text-2xl font-bold text-forest">
-            {t("Sources & further reading", "সূত্র ও আরও পড়ুন")}
-          </h2>
-          <ul className="mt-3 space-y-2">
-            {sources.map((source, i) => (
-              <li key={i}>
-                <a
-                  className="text-moss underline"
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {source.title}
-                </a>
-              </li>
-            ))}
-            {!sources.some(({ url }) => /^https?:/i.test(url)) && (
-              <li><a className="text-moss underline" href="https://medlineplus.gov/evaluatinghealthinformation.html">
-                {t("MedlinePlus guide to evaluating health information", "স্বাস্থ্যতথ্য যাচাইয়ের জন্য MedlinePlus নির্দেশিকা")}
-              </a></li>
-            )}
-          </ul>
-        </section>
+
+
+
         <p className="mt-8 text-sm text-muted">
           {t("Last updated", "সর্বশেষ হালনাগাদ")}{" "}
           <time dateTime={post.updatedAt.toISOString()}>
@@ -254,6 +234,7 @@ export default async function ArticlePage({ params }: Props) {
           <ArticleGrid posts={related} headingLevel={3} />
         </section>
       )}
+      <JournalOverview />
     </>
   );
 }

@@ -4,24 +4,14 @@ import { PageInformation } from "./page-information";
 type Guide = {
   title: [string, string];
   paragraphs: [string, string][];
-  resource?: "medline" | "nccih";
 };
 
-const resources = {
-  medline: {
-    href: "https://medlineplus.gov/evaluatinghealthinformation.html",
-    label: ["MedlinePlus guide to evaluating health information", "স্বাস্থ্যতথ্য যাচাইয়ের জন্য MedlinePlus নির্দেশিকা"],
-  },
-  nccih: {
-    href: "https://www.nccih.nih.gov/health/know-science/finding-and-evaluating-online-resources",
-    label: ["NCCIH guide to finding reliable online health resources", "নির্ভরযোগ্য অনলাইন স্বাস্থ্যতথ্য খুঁজতে NCCIH নির্দেশিকা"],
-  },
-};
+
 
 const guides = {
   home: {
     title: ["How to use the NatureMedi wellness journal", "NatureMedi সুস্থতা জার্নাল কীভাবে ব্যবহার করবেন"],
-    resource: "medline",
+ 
     paragraphs: [
       [
         "Start with a question you can put into one sentence. You might want to understand what a label means, find out what an article means by evidence, or prepare for a conversation with your care team. Browse by topic when you want an overview and use the article library when you already have a term in mind. Featured reading offers a starting point if you are new to the journal.",
@@ -43,7 +33,7 @@ const guides = {
   },
   library: {
     title: ["Find and compare journal articles", "জার্নালের লেখা খুঁজুন ও তুলনা করুন"],
-    resource: "medline",
+
     paragraphs: [
       [
         "Search for the most distinctive part of your question, such as the name of a topic or a term you saw in an article. This library matches titles, summaries, topic names and keywords. Start with a short phrase, then narrow the results by topic if you have too many matches. The result count tells you whether to refine your search before opening individual articles.",
@@ -69,7 +59,7 @@ const guides = {
   },
   category: {
     title: ["A reading guide for {subject}", "{subject} নিয়ে পড়ার নির্দেশিকা"],
-    resource: "nccih",
+
     paragraphs: [
       [
         "This collection brings together journal articles filed under {subject} and its subtopics. Begin with the topic description, then read the summaries for the articles closest to your question. When a subtopic is listed, open it to narrow the collection. This is especially helpful when the same broad topic covers definitions, everyday routines, and questions about how to read evidence.",
@@ -95,7 +85,7 @@ const guides = {
   },
   keyword: {
     title: ["Explore articles tagged {subject}", "{subject} কীওয়ার্ডের লেখা পড়ুন"],
-    resource: "medline",
+
     paragraphs: [
       [
         "The {subject} tag links articles that share a theme across the journal. It can lead you from a broad introduction to pieces that use the term in a narrower setting. Read the category and summary for each result to see the angle it takes. This is a useful way to discover related material when you already know the term you want to follow.",
@@ -117,7 +107,7 @@ const guides = {
   },
   programs: {
     title: ["Choose a program and track your progress", "প্রোগ্রাম বেছে নিন ও অগ্রগতি দেখুন"],
-    resource: "nccih",
+
     paragraphs: [
       [
         "Use this directory to compare available programs before choosing a routine. Each card shows the program title, a short description and the number of steps. Open the full program to see the kinds of activities it includes and how the steps are organized. Two programs with similar titles may differ in how much preparation they require, so read the steps before planning your time.",
@@ -139,7 +129,7 @@ const guides = {
   },
   program: {
     title: ["How to follow {subject}", "{subject} অনুসরণ করার পদ্ধতি"],
-    resource: "medline",
+
     paragraphs: [
       [
         "Read the description for {subject}, then open the numbered steps to see the sequence from start to finish. The short label on each step tells you the type of activity, while the expanded view gives you the instructions and any timing, amount or frequency the author has listed. Read the whole step before marking it complete so that your progress reflects what you actually did.",
@@ -161,7 +151,7 @@ const guides = {
   },
   account: {
     title: ["What you can do with a NatureMedi account", "NatureMedi অ্যাকাউন্ট দিয়ে কী করতে পারবেন"],
-    resource: "medline",
+
     paragraphs: [
       [
         "Choose a participant account if you want to record your progress through a wellness program. After signing in, open the program you want to follow and read its steps in order. Mark a step complete when you have finished it. When you reopen the program, the progress indicator shows how many of its steps you have completed and where to resume.",
@@ -210,13 +200,11 @@ export async function PublicPageGuide({ page, subject = "" }: {
 }) {
   const t = await translator();
   const guide: Guide = guides[page];
-  const resource = guide.resource && resources[guide.resource];
   const localize = ([en, bn]: [string, string]) => t(en, bn).replaceAll("{subject}", () => subject);
 
   return (
     <PageInformation
       title={localize(guide.title)}
-      resource={resource ? { href: resource.href, label: t(resource.label[0], resource.label[1]) } : undefined}
     >
       {guide.paragraphs.map((paragraph, index) => <p key={index}>{localize(paragraph)}</p>)}
     </PageInformation>
