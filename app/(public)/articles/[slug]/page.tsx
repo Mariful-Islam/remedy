@@ -46,7 +46,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: post.metaTitle || post.title,
     description: post.metaDescription || post.excerpt,
     alternates: { canonical },
-    keywords: post.keywords.map((k) => k.name),
     authors: [{ name: post.authorName }],
     openGraph: {
       type: "article",

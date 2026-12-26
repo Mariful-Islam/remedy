@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  // Resolve metadata before sending HTML so browsers and crawlers receive it in <head>.
+  htmlLimitedBots: /.*/,
   experimental: { serverActions: { bodySizeLimit: "5mb" } },
   poweredByHeader: false,
   async headers() {
